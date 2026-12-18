@@ -1,13 +1,14 @@
 // Pathwise database schema
-// Provider: SQLite for MVP (per the blueprint). Note: SQLite doesn't support
-// native enums, so enum-like fields are Strings with their allowed values noted.
+// Provider: PostgreSQL (Neon in production; also used locally so there's one
+// source of truth). Enum-like fields are kept as Strings with their allowed
+// values noted in comments — simple and portable.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 

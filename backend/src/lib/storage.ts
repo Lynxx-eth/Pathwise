@@ -1,13 +1,15 @@
 // Basic local file storage for uploaded materials (Step 1 item 5).
 // Swappable for S3/GCS later — the rest of the app only calls saveUpload().
 import { mkdir, writeFile } from "node:fs/promises";
-import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
 import { randomUUID } from "node:crypto";
 
-const here = dirname(fileURLToPath(import.meta.url));
-// backend/uploads (gitignored)
-const UPLOAD_ROOT = join(here, "..", "..", "uploads");
+// Write uploads under the OS temp dir (always writable, including on hosts like
+// Render with an ephemeral filesystem). We extract text immediately and store
+// it in the DB, so the raw file not surviving a redeploy is fine for MVP.
+// Override with UPLOAD_DIR if you later attach persistent/object storage.
+const UPLOAD_ROOT = process.env.UPLOAD_DIR || join(tmpdir(), "pathwise-uploads");
 
 export interface SavedFile {
   storagePath: string;

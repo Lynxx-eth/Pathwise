@@ -9,7 +9,19 @@ import { ai } from "./ai/index.js";
 
 const app = Fastify({ logger: true });
 
-await app.register(cors, { origin: env.CORS_ORIGIN, credentials: true });
+// CORS_ORIGIN may be a comma-separated list (prod frontend + localhost).
+const allowedOrigins = env.CORS_ORIGIN.split(",").map((o) => o.trim()).filter(Boolean);
+await app.register(cors, {
+  origin: (origin, cb) => {
+    // Allow non-browser clients (no Origin header) and any listed origin.
+    if (!origin || allowedOrigins.includes(origin) || allowedOrigins.includes("*")) {
+      cb(null, true);
+    } else {
+      cb(null, false);
+    }
+  },
+  credentials: true,
+});
 await app.register(multipart, { limits: { fileSize: 25 * 1024 * 1024 } }); // 25MB
 await app.register(authPlugin);
 

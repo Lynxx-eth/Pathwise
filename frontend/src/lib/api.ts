@@ -1,5 +1,10 @@
 // Tiny fetch wrapper. Attaches the auth token and throws readable errors.
 
+// In dev this is empty, so requests hit "/api/..." and Vite proxies them to the
+// backend. In production, set VITE_API_URL to the backend's URL (e.g. the Render
+// URL) so requests go straight there. Trailing slash is trimmed.
+const API_BASE = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
+
 const TOKEN_KEY = "pathwise_token";
 
 export function getToken(): string | null {
@@ -32,7 +37,7 @@ async function request<T>(
   if (token) headers["Authorization"] = `Bearer ${token}`;
   if (body !== undefined) headers["Content-Type"] = "application/json";
 
-  const res = await fetch(path, {
+  const res = await fetch(`${API_BASE}${path}`, {
     method,
     headers,
     body: body !== undefined ? JSON.stringify(body) : undefined,
@@ -58,7 +63,7 @@ async function upload<T>(path: string, file: File): Promise<T> {
   const form = new FormData();
   form.append("file", file);
 
-  const res = await fetch(path, { method: "POST", headers, body: form });
+  const res = await fetch(`${API_BASE}${path}`, { method: "POST", headers, body: form });
   const isJson = res.headers.get("content-type")?.includes("application/json");
   const data = isJson ? await res.json() : null;
   if (!res.ok) {

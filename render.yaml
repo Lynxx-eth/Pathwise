@@ -1,0 +1,31 @@
+# Render Blueprint for the Pathwise backend.
+# You can either import this file (New + → Blueprint) or set the same values
+# manually when creating a Web Service. See DEPLOYMENT.md for the walkthrough.
+services:
+  - type: web
+    name: pathwise-backend
+    runtime: node
+    rootDir: backend
+    plan: free
+    # Build: install deps (runs prisma generate via postinstall), compile TS,
+    # then sync the schema to the Postgres database.
+    buildCommand: npm install && npm run build && npx prisma db push
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      # Paste your Neon Postgres connection string in the Render dashboard.
+      - key: DATABASE_URL
+        sync: false
+      # Auto-generated strong secret for signing login tokens.
+      - key: JWT_SECRET
+        generateValue: true
+      # Set to your Vercel frontend URL (comma-separated for multiple).
+      - key: CORS_ORIGIN
+        sync: false
+      # "mock" (free) or "openai". If openai, also set OPENAI_API_KEY.
+      - key: AI_PROVIDER
+        value: mock
+      - key: FREE_COURSE_CAP
+        value: "3"
+      - key: NODE_VERSION
+        value: "22"
